@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ravyg/runtime-governance/main/schema/runtime-governance.schema.json",
+  "title": "Governance signal",
+  "description": "The value of _meta[\"io.github.ravyg/runtime-governance\"] on a CallToolResult with isError true. Draft; tracks SEP-0000 and may change.",
+  "type": "object",
+  "required": ["status", "execution", "appliesTo", "decisionId"],
+  "properties": {
+    "status": {
+      "description": "What applies to covered calls from now on.",
+      "enum": ["paused", "stopped"]
+    },
+    "execution": {
+      "description": "Whether this call ran.",
+      "enum": ["not_executed", "unknown"]
+    },
+    "appliesTo": {
+      "description": "Calls to the same tool, or every call to this server.",
+      "enum": ["tool", "server"]
+    },
+    "retryAfterMs": {
+      "description": "Minimum time in milliseconds before a covered call may succeed. Present if and only if status is \"paused\".",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "decisionId": {
+      "description": "Opaque to the client, unique per decision.",
+      "type": "string",
+      "minLength": 1
+    },
+    "code": {
+      "description": "Optional category for why the block exists. Clients must not change their behavior based on it.",
+      "type": "string"
+    }
+  },
+  "if": {
+    "required": ["status"],
+    "properties": { "status": { "const": "paused" } }
+  },
+  "then": { "required": ["retryAfterMs"] },
+  "else": { "not": { "required": ["retryAfterMs"] } }
+}

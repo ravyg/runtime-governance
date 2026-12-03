@@ -1,0 +1,3 @@
+# Test and build output
+*.test
+*.out
